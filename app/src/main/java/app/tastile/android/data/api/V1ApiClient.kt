@@ -112,19 +112,24 @@ class V1ApiClient @Inject constructor(
     private val tokenRefresher: TokenRefresher,
 ) {
     private var coreUrlOverride: String? = null
+    private var webBaseUrlOverride: String? = null
 
     /**
      * Test-only constructor that points the client at a local server.
      * [tokenRefresher] defaults to a no-op that reports failure, so a test
      * server that answers 401 fails the request with [V1Error.Auth]
-     * instead of retrying; retry tests pass a real refresher.
+     * instead of retrying; retry tests pass a real refresher. [webBaseUrl]
+     * likewise overrides the BetterAuth web origin so
+     * [mintApiTokenViaWeb] can be exercised against a local stand-in.
      */
     internal constructor(
         tokenProvider: AuthTokenProvider,
         coreUrl: String,
         tokenRefresher: TokenRefresher = TokenRefresher { null },
+        webBaseUrl: String? = null,
     ) : this(tokenProvider, tokenRefresher) {
         coreUrlOverride = coreUrl.trim().trimEnd('/')
+        webBaseUrlOverride = webBaseUrl?.trim()?.trimEnd('/')
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -133,7 +138,7 @@ class V1ApiClient @Inject constructor(
         coreUrlOverride ?: BuildConfig.TASTILE_CORE_URL.trim().trimEnd('/')
 
     private fun webAuthBaseUrl(): String =
-        BuildConfig.WEB_BASE_URL.trim().trimEnd('/')
+        webBaseUrlOverride ?: BuildConfig.WEB_BASE_URL.trim().trimEnd('/')
 
     /**
      * Runs [block] with a bearer token, recovering from a Core 401 exactly
