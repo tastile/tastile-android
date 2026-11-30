@@ -2,7 +2,7 @@
 
 ## Workflow
 
-1. Keep `tastile-core` cloned next to this repository when working on Android builds.
+1. This repository builds standalone; no sibling checkout is required.
 2. Point `JAVA_HOME` at JDK 17 or 21.
 3. Run `./gradlew verify` before pushing.
 4. Use `./gradlew assembleDebug` before handing off Android-facing changes.
