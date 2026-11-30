@@ -3,7 +3,7 @@
 - **Date:** 2026-09-03
 - **Branch:** main
 - **Task:** M3 Expressive migration (Phase 0 + Phase 1 + Phase 2 + Phase 3 docs)
-- **Plan:** [`docs/superpowers/plans/2026-09-02-m3-expressive.md`](../../plans/2026-09-02-m3-expressive.md)
+- **Plan:** [`docs/archive/plans/2026-09-02-m3-expressive.md`](../../../archive/plans/2026-09-02-m3-expressive.md)
 - **Design spec:** [`docs/superpowers/specs/2026-09-02-m3-expressive-design.md`](../../specs/2026-09-02-m3-expressive-design.md)
 
 ## Material 3 pin
