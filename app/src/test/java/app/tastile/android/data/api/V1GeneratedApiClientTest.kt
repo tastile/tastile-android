@@ -305,6 +305,7 @@ class V1GeneratedApiClientTest {
     private fun commandResponseJson(commandId: Int): String = """
         {
           "command_id": "00000000-0000-0000-0000-0000000000$commandId",
+          "received_at": "2026-08-09T00:00:00Z",
           "accepted_at": "2026-08-09T00:00:00Z",
           "result": 0,
           "pending": []
