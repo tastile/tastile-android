@@ -53,10 +53,10 @@ jobs:
         with:
           repository: tastile/tastile-openapi
           path: tastile-openapi
-          # Pin to the contract this client implements: tastile-openapi v4.0.0
-          # (tag commit d0b8d4b). Bump only
-          # together with a client contract migration (issue #125).
-          ref: d0b8d4ba785d07bc610f0339bf7c02fec1424e59
+          # Pin to the contract this client implements: tastile-openapi v4.3.0
+          # (tag commit f885232). Bump only
+          # together with a client contract migration (issue #134).
+          ref: f885232118dcdd54b6d9f0c90c837d5f2e11c8e4
 
       - name: Set verify-only environment configuration
         run: |
@@ -116,8 +116,8 @@ jobs:
         with:
           repository: tastile/tastile-openapi
           path: tastile-openapi
-          # Same v4.0.0 contract pin as the unit-tests job (issue #125).
-          ref: d0b8d4ba785d07bc610f0339bf7c02fec1424e59
+          # Same v4.3.0 contract pin as the unit-tests job (issue #134).
+          ref: f885232118dcdd54b6d9f0c90c837d5f2e11c8e4
 
       - name: Set verify-only environment configuration
         run: |
