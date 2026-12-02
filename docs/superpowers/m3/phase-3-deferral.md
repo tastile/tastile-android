@@ -1,13 +1,13 @@
 # Phase 3 Device Deferral Addendum
 
 - **Date:** 2026-09-03
-- **Plan:** [`docs/superpowers/plans/2026-09-02-m3-expressive.md`](../plans/2026-09-02-m3-expressive.md)
+- **Plan:** [`docs/archive/plans/2026-09-02-m3-expressive.md`](../../archive/plans/2026-09-02-m3-expressive.md)
 - **Baseline:** [`docs/superpowers/m3/before-reports/README.md`](before-reports/README.md)
 - **Status:** Phase 3 Tasks 3.3 + 3.4 **complete**; Tasks 3.1 + 3.2 **deferred pending device**.
 
 ## Why this addendum exists
 
-The original plan at `docs/superpowers/plans/2026-09-02-m3-expressive.md`
+The original plan at `docs/archive/plans/2026-09-02-m3-expressive.md`
 treated Phase 3 as a single sequential integration step without flagging a
 device dependency. The plan's whole-branch checklist thus reports "Phase 3
 integration: Tasks 3.1–3.4 ✓" without distinguishing which sub-tasks are
@@ -36,7 +36,7 @@ the tasks run.
 
 ### Task 3.1 — gfxinfo motion physics verification
 
-**Plan reference:** `docs/superpowers/plans/2026-09-02-m3-expressive.md`
+**Plan reference:** `docs/archive/plans/2026-09-02-m3-expressive.md`
 lines 1904–1965.
 
 **What must run (verbatim from plan):**
@@ -79,7 +79,7 @@ adb shell setprop debug.hwui.profile false
 
 ### Task 3.2 — Instrumented QuickCreate smoke test
 
-**Plan reference:** `docs/superpowers/plans/2026-09-02-m3-expressive.md`
+**Plan reference:** `docs/archive/plans/2026-09-02-m3-expressive.md`
 lines 1969–2035.
 
 **What must be created (verbatim from plan):**
