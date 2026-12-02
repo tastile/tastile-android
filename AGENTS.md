@@ -40,7 +40,8 @@ project-local canonical (`.agents/skills/<name>/SKILL.md`) として保持する
   `onboarding`, `interaction-discipline`, `agent-delivery-estimation`,
   `correctness-assurance`, `policy-evaluation`, `design-refinement`,
   `linear-release-control`, `worktree-workflow`, `herdr-runtime`,
-  `skill-selection`, `orca-frontend`, `code-naming`, `idea-discovery`
+  `skill-selection`, `orca-frontend`, `code-naming`, `idea-discovery`,
+  `debug-execution`
 - 外部 Skill (`--copy` 導入、lock 管理): `natural-japanese`
   (rebuildup/writing-skills), `diagnosing-bugs` (mattpocock/skills),
   `tdd` (cursor/plugins — `disable-model-invocation`, 手動起動のみ)
