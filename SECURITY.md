@@ -33,9 +33,11 @@ review.
 
 ## Security Scope
 
-This client is a thin shell over the `tastile-core` REST API. Auth,
-authorization, and multi-tenant isolation live in `tastile-core` (private);
-report API-layer vulnerabilities there instead.
+This client is a thin shell over the `tastile-core` REST API. Authentication
+sessions and API tokens are issued by Better Auth on `tastile-web`
+(`/api/auth/*`, `/api/mobile/api-token`); authorization and multi-tenant
+isolation live in `tastile-core` (private). Report API-layer vulnerabilities
+there instead.
 
 Android-specific concerns (compromised device, malicious intent,
 CVE in dependencies) are within scope; please report in the channels

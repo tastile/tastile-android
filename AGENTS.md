@@ -52,7 +52,7 @@ project-local canonical (`.agents/skills/<name>/SKILL.md`) として保持する
 
 ## Build and Verify
 
-All commands run from this repo root. JDK 17 or 21, Android SDK with API 35, NDK, and the Rust toolchain with `cargo-ndk` are required.
+All commands run from this repo root. JDK 17 or 21 and the Android SDK with API 35 are required.
 
 | Goal | Command |
 | --- | --- |
@@ -60,7 +60,7 @@ All commands run from this repo root. JDK 17 or 21, Android SDK with API 35, NDK
 | JVM unit tests only (no release keystore needed) | `./gradlew testDebugUnitTest` |
 | Single unit test class | `./gradlew testDebugUnitTest --tests "app.tastile.android.<package>.<ClassName>"` |
 | Single unit test method | `./gradlew testDebugUnitTest --tests "app.tastile.android.<package>.<ClassName>.<methodName>"` |
-| Debug APK + native libs (needs `../tastile-core`) | `./gradlew assembleDebug` |
+| Debug APK | `./gradlew assembleDebug` |
 | Release build (fails fast without signing props) | `./gradlew bundleRelease` |
 | Instrumented tests (Hilt + Espresso) | `./gradlew connectedDebugAndroidTest` |
 | Lint only | `./gradlew lintDebug` |
@@ -76,7 +76,6 @@ These guards fail the build rather than silently degrading — they exist to pre
 - `verifyDesignSystemImports`: direct `androidx.compose.material3.*` imports are forbidden in `app/src/main/java/app/tastile/android/ui/{dashboard,mobile,account}/` unless the immediately preceding non-blank line is `// m2-allow:`. M3 unified screens must go through the design system.
 - `verifyNoEmbeddedServerSecrets`: rejects `TASTILE_WEB_BRIDGE_SECRET` / `x-tastile-web-bridge-secret` from Android sources and the build script. Server-only bridge credentials must not enter Android artifacts.
 - The lint block in `app/build.gradle.kts` must not add `disable +=`. Every lint rule surfaces; unaddressable rules go in a tracking doc with a hard BLOCKED rationale.
-- Native artifact builds require `../tastile-core` to be a sibling checkout. If missing, the build fails with an explicit message rather than a cargo error cascade.
 
 ## Architecture (Quick Map)
 
@@ -139,8 +138,8 @@ JDK 25 を別途用意する必要がある。優先順: `$KOTLIN_LSP_JAVA_HOME`
 
 ## Related Workspace Siblings
 
-- `../tastile-core/` — Rust core, produces Android native libs via `cargo-ndk`. Required for artifact builds.
-- `tastile-web` (Next.js) holds the account auth surface; this repository obtains Google/Android OAuth client ids from the same secret store path (`/tastile/android`) and must not read a sibling checkout.
+- `tastile-core` owns the v1 domain and the HTTP API (`TASTILE_CORE_URL`) this client calls. No local `tastile-core` checkout is required to build this repository; the JNI native bridge in `core/TastileCoreBridge.kt` is dead code.
+- `tastile-web` (Next.js) hosts the Better Auth surface (`/api/auth/*`, `/api/mobile/api-token`). This repository obtains `WEB_BASE_URL`, `TASTILE_CORE_URL`, and the Google/Android OAuth client ids from the Infisical path `/tastile/android` and must not read a sibling checkout.
 - `../AGENTS.md` — workspace contract. Read it before any cross-repo change.
 
 ## Workflow (release sprint, projects, recovery)

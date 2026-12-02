@@ -32,8 +32,8 @@ Infisical の環境変数として渡された時のみ `signingConfigs.release`
 `buildTypes.release.signingConfig` がそれを参照する。未設定で release 系 task を
 実行すると `GradleException` で fail-fast する。
 
-加えて `gradle.projectsEvaluated` フック (line 472-491) が Cognito /
-`TASTILE_CORE_URL` / `GOOGLE_WEB_CLIENT_ID` の BuildConfig 7 種を
+加えて `gradle.projectsEvaluated` フックが `WEB_BASE_URL` /
+`TASTILE_CORE_URL` / Google OAuth client ID などの runtime 設定値を
 blank 不許可で検証する。release task はこれらも揃って初めて通る。
 
 BuildConfig 文字列リテラルを compile 時に埋め込む。CI の

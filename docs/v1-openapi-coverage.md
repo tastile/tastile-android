@@ -122,7 +122,7 @@ handlers and re-running `dump_openapi` — this is core-side work tracked here.
 
 | Endpoint | Section | Android status |
 | --- | --- | --- |
-| `GET /v1/sync?cursor=...` | v1/14 §6 | not implemented (Android uses CoreRuntimeService daemon bridge, not v1) |
+| `GET /v1/sync?cursor=...` | v1/14 §6 | not implemented (Android sync still uses the local runtime path, not v1) |
 | `POST /v1/endpoints` | v1/14 §5 | hand-rolled in `V1ApiClient.registerEndpoint` |
 | `GET /v1/endpoints` | v1/14 §5 | hand-rolled in `V1ApiClient.listEndpoints` |
 | `DELETE /v1/endpoints/{id}` | v1/14 §5 | hand-rolled in `V1ApiClient.deleteEndpoint` |
@@ -162,8 +162,8 @@ handlers and re-running `dump_openapi` — this is core-side work tracked here.
 
 | Endpoint | Section | Android status |
 | --- | --- | --- |
-| `POST /v1/auth/signup` | — | not implemented (uses Cognito) |
-| `POST /v1/auth/signin` | — | not implemented (uses Cognito) |
+| `POST /v1/auth/signup` | — | not implemented (sign-up goes through Better Auth on `tastile-web`) |
+| `POST /v1/auth/signin` | — | not implemented (sign-in goes through Better Auth on `tastile-web`) |
 | `POST /v1/auth/signout` | — | not implemented |
 | `GET /v1/auth/session` | — | not implemented |
 | `POST /v1/auth/session/restore` | — | not implemented |

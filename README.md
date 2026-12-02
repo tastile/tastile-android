@@ -1,12 +1,12 @@
 # Tastile Android
 
-Android client for Tastile. The app is written in Kotlin with Jetpack Compose, uses Better Auth (via the web login surface) for mobile-facing auth, and integrates with `tastile-core` through Android native libraries built from the sibling Rust repository.
+Android client for Tastile. The app is written in Kotlin with Jetpack Compose. Authentication goes through Better Auth on the web login surface (system browser → `/api/mobile/api-token`), and server-backed reads and commands go through the `tastile-core` HTTP API (`TASTILE_CORE_URL`).
 
 ## Current State
 
 - Active Android app with unit-test coverage for core runtime, sync, notifications, and selected view models.
-- Native bridge is partially integrated. Some mobile flows still read from daemon API directly while command execution/state projection is moving behind `tastile-core`.
-- This repository assumes `tastile-core` is cloned next to it as `../tastile-core` for Android artifact builds.
+- The JNI native bridge in `core/` is dead code (`core/TastileCoreBridge.kt`); no native libraries are built or loaded. Command execution and projected execution state are moving behind the `tastile-core` HTTP API.
+- This repository builds standalone; no sibling `tastile-core` checkout is required.
 
 ## Material 3 Expressive
 
@@ -85,17 +85,12 @@ SECURITY.md             Secret handling and reporting guidance
 
 - JDK 17 or JDK 21
 - Android Studio Hedgehog or newer
-- Android SDK with API 35 and NDK installed
-- Rust toolchain with Android targets:
-
-```bash
-rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
-cargo install cargo-ndk
-```
+- Android SDK with API 35 installed
+- Rust toolchain with Android targets and `cargo-ndk` are **not** required; the JNI native bridge is dead code and no `.so` artifacts are produced.
 
 ## Quick Start
 
-1. Clone `tastile-android` and `tastile-core` as sibling directories.
+1. Clone `tastile-android`.
 2. Ensure `JAVA_HOME` points to JDK 17 or 21.
 3. Authenticate with the `tastile-android` Infisical project.
 4. Run `pwsh -NoProfile -File .\scripts\gradle-with-infisical.ps1 -Task verify`.
@@ -107,7 +102,7 @@ cargo install cargo-ndk
 - `pwsh -NoProfile -File .\scripts\gradle-with-infisical.ps1 -Task testDebugUnitTest`
   Runs Android unit tests without requiring a release keystore.
 - `pwsh -NoProfile -File .\scripts\gradle-with-infisical.ps1 -Task assembleDebug`
-  Builds the Android app and compiles native libraries from `../tastile-core`.
+  Builds the debug APK.
 - `pwsh -NoProfile -File ..\scripts\restore-infisical-env.ps1 -Repository android -Environment development`
   Restores the selected Infisical keys to an ignored, current-user-only `.env` and regenerates the blank `.env.example` schema.
 - Release signing and Play upload are run only through the protected GitHub release workflow, which retrieves credentials from Infisical using GitHub OIDC.
@@ -123,9 +118,8 @@ Release signing credentials must never be committed. The build fails fast if the
 
 ## Notes
 
-- `app/src/main/jniLibs/` is generated output and should not be committed.
-- Android runtime configuration and release credentials are retrieved from Infisical. Gradle properties and machine-local environment files are not secret stores.
-- If `tastile-core` is missing, native build tasks fail with an explicit message instead of a cargo error cascade.
+- `app/src/main/jniLibs/` is generated output and should not be committed (currently unused — the JNI bridge is dead code).
+- Android runtime configuration (`WEB_BASE_URL`, `TASTILE_CORE_URL`, Google OAuth client ids) and release credentials are retrieved from the Infisical `/tastile/android` path. Gradle properties and machine-local environment files are not secret stores.
 
 ## WSLC Development Container
 
