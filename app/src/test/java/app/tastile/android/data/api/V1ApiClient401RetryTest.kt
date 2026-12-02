@@ -61,10 +61,10 @@ class V1ApiClient401RetryTest {
     fun unauthorized_getDiscardsStaleTokenAndRetriesOnceWithFreshToken() = runBlocking {
         respond = { index -> if (index == 0) 401 to "{}" else 200 to EMPTY_ENDPOINT_LIST }
         val refreshedStaleTokens = CopyOnWriteArrayList<String>()
-        val api = V1ApiClient({ "stale-token" }, clientUrl()) { stale ->
+        val api = V1ApiClient({ "stale-token" }, clientUrl(), tokenRefresher = TokenRefresher { stale ->
             refreshedStaleTokens += stale
             "fresh-token"
-        }
+        })
 
         val endpoints = api.listEndpoints()
 
@@ -77,7 +77,7 @@ class V1ApiClient401RetryTest {
     @Test
     fun unauthorized_postRetryRewritesRequestBodyWithFreshToken() = runBlocking {
         respond = { index -> if (index == 0) 401 to "{}" else 200 to endpointJson }
-        val api = V1ApiClient({ "stale-token" }, clientUrl()) { "fresh-token" }
+        val api = V1ApiClient({ "stale-token" }, clientUrl(), tokenRefresher = TokenRefresher { "fresh-token" })
 
         val endpoint = api.registerEndpoint(
             EndpointRegistrationPayload(
@@ -98,10 +98,10 @@ class V1ApiClient401RetryTest {
     fun unauthorized_secondRejectionPropagatesWithoutAnotherRetry() {
         respond = { 401 to "{}" }
         var refreshCalls = 0
-        val api = V1ApiClient({ "stale-token" }, clientUrl()) {
+        val api = V1ApiClient({ "stale-token" }, clientUrl(), tokenRefresher = TokenRefresher {
             refreshCalls++
             "fresh-token"
-        }
+        })
 
         assertThrows(V1Error.Unauthorized::class.java) {
             runBlocking { api.listEndpoints() }
@@ -116,10 +116,10 @@ class V1ApiClient401RetryTest {
     fun unauthorized_failedRefreshSurfacesAuthAndDoesNotRetryRequest() {
         respond = { 401 to "{}" }
         var refreshCalls = 0
-        val api = V1ApiClient({ "stale-token" }, clientUrl()) {
+        val api = V1ApiClient({ "stale-token" }, clientUrl(), tokenRefresher = TokenRefresher {
             refreshCalls++
             null
-        }
+        })
 
         assertThrows(V1Error.Auth::class.java) {
             runBlocking { api.listEndpoints() }
@@ -133,10 +133,10 @@ class V1ApiClient401RetryTest {
     fun nonUnauthorizedStatusNeverTriggersRefresh() {
         respond = { 500 to "boom" }
         var refreshCalls = 0
-        val api = V1ApiClient({ "stale-token" }, clientUrl()) {
+        val api = V1ApiClient({ "stale-token" }, clientUrl(), tokenRefresher = TokenRefresher {
             refreshCalls++
             "fresh-token"
-        }
+        })
 
         val error = assertThrows(V1Error.Unknown::class.java) {
             runBlocking { api.listEndpoints() }
@@ -151,10 +151,10 @@ class V1ApiClient401RetryTest {
     @Test
     fun missingTokenFailsAuthBeforeAnyRequest() {
         var refreshCalls = 0
-        val api = V1ApiClient({ null }, clientUrl()) {
+        val api = V1ApiClient({ null }, clientUrl(), tokenRefresher = TokenRefresher {
             refreshCalls++
             "fresh-token"
-        }
+        })
 
         assertThrows(V1Error.Auth::class.java) {
             runBlocking { api.listEndpoints() }
