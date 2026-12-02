@@ -59,6 +59,18 @@ class TimelinePageViewModelTest {
     }
 
     @Test
+    fun initialState_seedsCanonicalAnchorsForEveryScale() {
+        // 2026-09-16 is a Wednesday: Week must seed to Monday 09-14 and
+        // Month to the 1st so the anchors map only holds canonical values.
+        val state = TimelinePageUiState.initial(LocalDate.of(2026, 9, 16))
+
+        assertEquals(LocalDate.of(2026, 9, 16), state.anchors[TimelineScale.Day])
+        assertEquals(LocalDate.of(2026, 9, 14), state.anchors[TimelineScale.Week])
+        assertEquals(LocalDate.of(2026, 9, 1), state.anchors[TimelineScale.Month])
+        assertEquals(LocalDate.of(2026, 9, 16), state.anchors[TimelineScale.List])
+    }
+
+    @Test
     fun visiblePages_observePreviousCurrentAndNextKeys() = runTest {
         val viewModel = viewModel()
         val expected = listOf(
