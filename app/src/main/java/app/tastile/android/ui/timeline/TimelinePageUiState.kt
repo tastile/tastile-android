@@ -3,6 +3,7 @@ package app.tastile.android.ui.timeline
 import androidx.compose.runtime.Immutable
 import app.tastile.android.data.timeline.TimelinePageKey
 import app.tastile.android.data.timeline.TimelinePageSnapshot
+import app.tastile.android.data.timeline.normalizeTimelineAnchor
 import app.tastile.android.ui.dashboard.TimelineScale
 import java.time.LocalDate
 import kotlinx.collections.immutable.ImmutableMap
@@ -66,8 +67,8 @@ internal const val DEFAULT_TIMELINE_ZOOM: Float = 1.5f
 private fun defaultTimelineAnchors(today: LocalDate = LocalDate.now()): ImmutableMap<TimelineScale, LocalDate> =
     persistentMapOf(
         TimelineScale.Day to today,
-        TimelineScale.Week to today,
-        TimelineScale.Month to today,
+        TimelineScale.Week to normalizeTimelineAnchor(TimelineScale.Week, today),
+        TimelineScale.Month to normalizeTimelineAnchor(TimelineScale.Month, today),
         TimelineScale.List to today,
     )
 

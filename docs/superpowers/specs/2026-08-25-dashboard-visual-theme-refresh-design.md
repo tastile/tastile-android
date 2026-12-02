@@ -10,7 +10,7 @@
 
 **Spec authority:** This spec overrides Phase 1's `docs/superpowers/specs/2026-08-25-dashboard-component-refactor-design.md` for any conflict on token wiring, `// m2-allow:` audit policy, and `TastileTheme` API. Phase 1 components (file paths, signatures, test contracts) remain unchanged.
 
-**Plan:** `docs/superpowers/plans/2026-08-25-dashboard-visual-theme-refresh.md` (produced after spec sign-off).
+**Plan:** `docs/archive/plans/2026-08-25-dashboard-visual-theme-refresh.md` (produced after spec sign-off).
 
 ## Context (Phase 1 outcomes)
 

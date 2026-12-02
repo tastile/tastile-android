@@ -28,25 +28,32 @@ upstream verbatim なので trigger は upstream と一致する。更新は `gi
 
 ## Agent Skills (delivery / orchestration, project-local)
 
-並行 agent 駆動の delivery / orchestration / governance 用に 16 件を
-project-local canonical (`.agents/skills/<name>/SKILL.md` + `.claude/skills/`
-adapter) として保持する。通常 task では必要な Skill だけを読む。
+並行 agent 駆動の delivery / orchestration / governance 用の Skill を
+project-local canonical (`.agents/skills/<name>/SKILL.md`) として保持する。
+`.claude/skills/` は adapter (symlink または pointer) で、`skills-lock.json`
+が導入元と content hash を記録する。通常 task では必要な Skill だけを読む。
 
-- `github-delivery`, `parallel-orchestration`, `agent-recovery`,
+- `rebuildup/project-init` 由来 (lock 管理、`mise run skills-update` で追従):
+  `github-delivery`, `parallel-orchestration`, `agent-recovery`,
   `quality-gate`, `sandbox-runtime`, `security-maintenance`,
-  `engineering-decisions`, `onboarding`
-  (from local agent config `~/.config/opencode/skills/`, vendored 2026-09-15)
-- `agent-delivery-estimation`, `correctness-assurance`, `policy-evaluation`,
-  `design-refinement`, `writing-discipline`, `interaction-discipline`,
-  `linear-release-control`, `worktree-workflow`
-  (project-local authored, 2026-09-15 — no upstream; reconcile against task
-  prompt §10 on next init)
+  `security-audit`, `secrets-management`, `engineering-decisions`,
+  `onboarding`, `interaction-discipline`, `agent-delivery-estimation`,
+  `correctness-assurance`, `policy-evaluation`, `design-refinement`,
+  `linear-release-control`, `worktree-workflow`, `herdr-runtime`,
+  `skill-selection`, `orca-frontend`, `code-naming`, `idea-discovery`,
+  `debug-execution`
+- 外部 Skill (`--copy` 導入、lock 管理): `natural-japanese`
+  (rebuildup/writing-skills), `diagnosing-bugs` (mattpocock/skills),
+  `tdd` (cursor/plugins — `disable-model-invocation`, 手動起動のみ)
+- `writing-discipline` — upstream canonical が `rebuildup/writing-skills`
+  側へ移り project-init の `skills/` からは削除されたため、lock 管理を
+  外して project-local として保持する
 - `buildconfig-guard-check`, `design-system-imports-check`,
-  `openapi-spec-refresh`, `tastile-precommit-review` (repo-specific guards)
+  `openapi-spec-refresh` (repo-specific guards)
 
 ## Build and Verify
 
-All commands run from this repo root. JDK 17 or 21, Android SDK with API 35, NDK, and the Rust toolchain with `cargo-ndk` are required.
+All commands run from this repo root. JDK 17 or 21 and the Android SDK with API 35 are required.
 
 | Goal | Command |
 | --- | --- |
@@ -54,7 +61,7 @@ All commands run from this repo root. JDK 17 or 21, Android SDK with API 35, NDK
 | JVM unit tests only (no release keystore needed) | `./gradlew testDebugUnitTest` |
 | Single unit test class | `./gradlew testDebugUnitTest --tests "app.tastile.android.<package>.<ClassName>"` |
 | Single unit test method | `./gradlew testDebugUnitTest --tests "app.tastile.android.<package>.<ClassName>.<methodName>"` |
-| Debug APK + native libs (needs `../tastile-core`) | `./gradlew assembleDebug` |
+| Debug APK | `./gradlew assembleDebug` |
 | Release build (fails fast without signing props) | `./gradlew bundleRelease` |
 | Instrumented tests (Hilt + Espresso) | `./gradlew connectedDebugAndroidTest` |
 | Lint only | `./gradlew lintDebug` |
@@ -70,7 +77,6 @@ These guards fail the build rather than silently degrading — they exist to pre
 - `verifyDesignSystemImports`: direct `androidx.compose.material3.*` imports are forbidden in `app/src/main/java/app/tastile/android/ui/{dashboard,mobile,account}/` unless the immediately preceding non-blank line is `// m2-allow:`. M3 unified screens must go through the design system.
 - `verifyNoEmbeddedServerSecrets`: rejects `TASTILE_WEB_BRIDGE_SECRET` / `x-tastile-web-bridge-secret` from Android sources and the build script. Server-only bridge credentials must not enter Android artifacts.
 - The lint block in `app/build.gradle.kts` must not add `disable +=`. Every lint rule surfaces; unaddressable rules go in a tracking doc with a hard BLOCKED rationale.
-- Native artifact builds require `../tastile-core` to be a sibling checkout. If missing, the build fails with an explicit message rather than a cargo error cascade.
 
 ## Architecture (Quick Map)
 
@@ -94,7 +100,7 @@ Authoritative versions live in `build.gradle.kts` (plugins) and `app/build.gradl
 - AGP 9.4.0, Kotlin 2.2.10, Compose Compiler plugin 2.2.10, Hilt plugin 2.60.1 / Hilt 2.60.1, KSP 2.3.11
 - Compose BOM 2026.08.00, Navigation Compose 2.10.0
 - `minSdk` 26, `targetSdk` 35, `compileSdk` 37, `versionCode` 33, `versionName` 0.4.0
-- `kotlinx-datetime` is pinned at 0.6.1 and `kotlinx-coroutines-test` at 1.11.0 — bumping either surfaces an `ExperimentalTime` opt-in requirement. See `docs/plans/`.
+- `kotlinx-datetime` is pinned at 0.6.1 and `kotlinx-coroutines-test` at 1.11.0 — bumping either surfaces an `ExperimentalTime` opt-in requirement. See `docs/archive/plans/2026-09-12-a04-pinned-openapi.md`.
 - Compose Compiler Reports land in `app/build/compose-reports/` and `app/build/compose-metrics/`; baseline at `docs/superpowers/m3/before-reports/`.
 
 ## IDE-agnostic Kotlin tooling (kotlin-lsp)
@@ -133,8 +139,8 @@ JDK 25 を別途用意する必要がある。優先順: `$KOTLIN_LSP_JAVA_HOME`
 
 ## Related Workspace Siblings
 
-- `../tastile-core/` — Rust core, produces Android native libs via `cargo-ndk`. Required for artifact builds.
-- `tastile-web` (Next.js) holds the account auth surface; this repository obtains Google/Android OAuth client ids from the same secret store path (`/tastile/android`) and must not read a sibling checkout.
+- `tastile-core` owns the v1 domain and the HTTP API (`TASTILE_CORE_URL`) this client calls. No local `tastile-core` checkout is required to build this repository; the JNI native bridge in `core/TastileCoreBridge.kt` is dead code.
+- `tastile-web` (Next.js) hosts the Better Auth surface (`/api/auth/*`, `/api/mobile/api-token`). This repository obtains `WEB_BASE_URL`, `TASTILE_CORE_URL`, and the Google/Android OAuth client ids from the Infisical path `/tastile/android` and must not read a sibling checkout.
 - `../AGENTS.md` — workspace contract. Read it before any cross-repo change.
 
 ## Workflow (release sprint, projects, recovery)

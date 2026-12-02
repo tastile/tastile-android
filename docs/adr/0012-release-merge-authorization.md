@@ -22,9 +22,15 @@ review conversations) を report する。authorization 取得のためだけに
 ### 2. Merge 権限は user が保持する
 
 `release-x-y-z -> main` を含む PR merge は explicit user authorization 境界と
-する。reviewer / CODEOWNERS approval は merge の前提条件だが、merge を実行する
-権限そのものは user が保持する。merge そのものは user が明示的に authorization
-した時にのみ実行する。
+する。merge を実行する権限そのものは user が保持し、merge そのものは user が
+明示的に authorization した時にのみ実行する。
+
+現行の ruleset `protect-main-and-releases` / `main` branch protection の実 Offset
+(2026-12-01 確認) では `required_approving_review_count = 0` であり、approval 数は
+merge の前提条件ではない。代わりに `required_review_thread_resolution = true`
+が有効で、未解決 review conversation を残した PR は merge できない。
+`allowed_merge_methods = ["merge"]` により release 統合は merge commit のみで
+行い、squash / rebase merge は ruleset が拒否する (android#53)。
 
 ### 3. 対象範囲
 
